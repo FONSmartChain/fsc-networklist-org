@@ -97,7 +97,7 @@ export default function Chain({ chain }) {
     <Paper elevation={ 1 } className={ classes.chainContainer } key={ chain.chainId }>
       <div className={ classes.chainNameContainer }>
         <img
-          src='/chains/unknown-logo.png'
+          src={ chain.logo || '/chains/unknown-logo.png' }
           width={ 28 }
           height={ 28 }
           className={ classes.avatar }

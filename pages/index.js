@@ -85,7 +85,7 @@ function Home({ changeTheme, theme }) {
 
   // FON Smart Chain is bundled so it is always listed first, even if the
   // upstream list omits it or fails to load.
-  const chains = [ fscChain, ...(data || []).filter((chain) => chain.chainId !== fscChain.chainId) ]
+  const chains = [ { ...fscChain, logo: '/chains/fon.png' }, ...(data || []).filter((chain) => chain.chainId !== fscChain.chainId) ]
 
   const [ layout, setLayout ] = useState('grid')
   const [ search, setSearch ] = useState('')
