@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Head from 'next/head'
 import { useRouter } from 'next/router'
 import styles from '../styles/Home.module.css'
@@ -15,8 +15,8 @@ import {
 import ToggleButton from '@material-ui/lab/ToggleButton';
 import ToggleButtonGroup from '@material-ui/lab/ToggleButtonGroup';
 import Chain from '../components/chain'
-import MultiChain from '../components/multichain'
 import Header from '../components/header'
+import fscChain from '../utils/fscChain.json'
 
 import SearchIcon from '@material-ui/icons/Search';
 import AppsIcon from '@material-ui/icons/Apps';
@@ -83,9 +83,12 @@ const fetcher = (...args) => fetch(...args).then(res => res.json())
 function Home({ changeTheme, theme }) {
   const { data, error } = useSWR('https://chainid.network/chains.json', fetcher)
 
+  // FON Smart Chain is bundled so it is always listed first, even if the
+  // upstream list omits it or fails to load.
+  const chains = [ fscChain, ...(data || []).filter((chain) => chain.chainId !== fscChain.chainId) ]
+
   const [ layout, setLayout ] = useState('grid')
   const [ search, setSearch ] = useState('')
-  const [ hideMultichain, setHideMultichain ] = useState('1')
   const router = useRouter()
   if (router.query.search) {
     setSearch(router.query.search)
@@ -107,24 +110,10 @@ function Home({ changeTheme, theme }) {
     window.open('https://github.com/FONSmartChain/fsc-chains', '_blank')
   }
 
-  const closeMultichain = (perma) => {
-    setHideMultichain('1')
-    localStorage.setItem('chainlist.org-hideMultichain', perma ? '1' : '0')
-  }
-
-  useEffect(() => {
-    const multi = localStorage.getItem('chainlist.org-hideMultichain')
-    if(multi) {
-      setHideMultichain(multi)
-    } else {
-      setHideMultichain('0')
-    }
-  }, [])
-
   return (
     <div className={styles.container}>
       <Head>
-        <title>Chainlist</title>
+        <title>FSC Network List</title>
         <link rel="icon" href="/favicon.png" />
       </Head>
 
@@ -132,9 +121,9 @@ function Home({ changeTheme, theme }) {
         <div className={ theme.palette.type === 'dark' ? classes.containerDark : classes.container }>
           <div className={ classes.copyContainer }>
             <div className={ classes.copyCentered }>
-              <Typography variant='h1' className={ classes.chainListSpacing }><span className={ classes.helpingUnderline }>Chainlist</span></Typography>
+              <Typography variant='h1' className={ classes.chainListSpacing }><span className={ classes.helpingUnderline }>FSC Network List</span></Typography>
               <Typography variant='h2' className={ classes.helpingParagraph }>Helping users connect to EVM powered networks</Typography>
-              <Typography className={classes.subTitle}>Chainlist is a list of EVM networks. Users can use the information to connect their wallets and Web3 middleware providers to the appropriate Chain ID and Network ID to connect to the correct chain.</Typography>
+              <Typography className={classes.subTitle}>FSC Network List is a list of EVM networks. Users can use the information to connect their wallets and Web3 middleware providers to the appropriate Chain ID and Network ID to connect to the correct chain.</Typography>
               <Button
                 size='large'
                 color='primary'
@@ -185,9 +174,8 @@ function Home({ changeTheme, theme }) {
               <Header changeTheme={ changeTheme } />
             </div>
             <div className={ classes.cardsContainer }>
-              { hideMultichain === '0' && <MultiChain closeMultichain={ closeMultichain } /> }
               {
-                data && data.filter((chain) => {
+                chains.filter((chain) => {
                   if(search === '') {
                     return true
                   } else {
